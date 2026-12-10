@@ -686,7 +686,7 @@
             for (let key in sqlProps) {
                 const upperKey = key.toUpperCase();
                 if (sqlProps[key] !== null && sqlProps[key] !== undefined && String(sqlProps[key]).trim() !== "") {
-                    if (!merged[upperKey]) merged[upperKey] = sqlProps[key];
+                    merged[upperKey] = sqlProps[key];
                 }
             }
             return merged;
@@ -715,6 +715,24 @@
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
+
+        function deseleccionarParcela() {
+            limpiarResaltadoManzana();
+            if (selectedLayer && selectedLayer.setStyle) {
+                try { selectedLayer.setStyle(ESTILO_BASE); } catch (e) { /* capa ya removida */ }
+            }
+            selectedLayer = null;
+            currentFeatureProps = null;
+            closeModal();
+            closePhModal();
+            window.currentPHContext = null;
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape' || !selectedLayer) return;
+            event.preventDefault();
+            deseleccionarParcela();
+        });
 
         function showModalData(props) {
             document.getElementById('modal-title').innerText = props.NRO_RENTA || props.PADRON || props.NOMENCLA || props.NOMENCLATURA || props.NOMENCLATU || 'S/P';
@@ -2221,6 +2239,8 @@ ${p._DEMO ? `
                     console.warn("⚠️ No se pudo consultar la base municipal (/api/catastro).", error);
                 }
             }
+
+            if (selectedLayer !== l) return;
 
             // Unir propiedades combinando el GeoJSON de la parcela, el Punto con datos y la respuesta SQL
             currentFeatureProps = mergeProperties(f.properties, propsAdicionales, datosSQL);
