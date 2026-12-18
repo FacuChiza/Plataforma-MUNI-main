@@ -149,16 +149,23 @@ Los usuarios viven en `servidor/usuarios.json`, que no se versiona, con las
 contraseñas hasheadas. Se administran desde la carpeta del visor:
 
 ```bash
-node herramientas/usuarios.js alta juanperez    # pide la contraseña dos veces
-node herramientas/usuarios.js clave juanperez   # cambia la contraseña
-node herramientas/usuarios.js baja juanperez    # lo elimina y corta su sesión
-node herramientas/usuarios.js listar
+node herramientas/usuarios.js alta juan.perez    # crea el usuario con una contraseña temporal
+node herramientas/usuarios.js clave juan.perez   # blanquea: nueva temporal y corta su sesión
+node herramientas/usuarios.js baja juan.perez    # lo elimina y corta su sesión
+node herramientas/usuarios.js listar             # estado de cada uno
 ```
 
+`alta` y `clave` muestran **una sola vez** una contraseña temporal que vence a
+las 72 horas. Con ella la persona entra y el visor la obliga a elegir la suya
+antes de ver nada; nadie más la conoce. La temporal se entrega en persona o por
+un canal distinto al del nombre de usuario. Cada uno puede cambiar su contraseña
+después con el ícono de llave de la cabecera.
+
 Los cambios valen en el acto, sin reiniciar. Cinco intentos fallidos seguidos
-bloquean ese usuario 15 minutos. Cada ingreso, salida e intento fallido queda en
-`servidor/logs/accesos.log` con fecha, usuario e IP. Las sesiones duran
-`SESION_HORAS` (8 por defecto) y se pierden si se reinicia el servicio.
+bloquean ese usuario 15 minutos. Cada ingreso, salida, cambio de contraseña e
+intento fallido queda en `servidor/logs/accesos.log` con fecha, usuario e IP.
+Las sesiones duran `SESION_HORAS` (8 por defecto) y se pierden si se reinicia
+el servicio.
 
 **Al actualizar a esta versión, crear al menos un usuario antes de reiniciar
 el servicio**: sin usuarios nadie puede entrar.

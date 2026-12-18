@@ -60,7 +60,10 @@
             <button onclick="buscarPadron()" class="shrink-0 bg-emerald-600 hover:bg-emerald-500 px-3 sm:px-5 py-2 rounded-none text-xs font-black uppercase transition-colors shadow-lg">Buscar</button>
             <div class="shrink-0 border-l border-emerald-800 pl-2 sm:pl-3 flex items-center gap-2">
                 <span id="usuario-actual" class="hidden md:inline text-[10px] text-emerald-400 uppercase font-bold tracking-widest"></span>
-                <button onclick="cerrarSesion()" title="Cerrar sesión" class="p-2 hover:bg-emerald-800 rounded-none transition-colors">
+                <a href="/cambiar-clave" title="Cambiar contraseña" aria-label="Cambiar contraseña" class="hidden sm:block p-2 hover:bg-emerald-800 rounded-none transition-colors">
+                    <span class="material-icons">key</span>
+                </a>
+                <button onclick="cerrarSesion()" title="Cerrar sesión" aria-label="Cerrar sesión" class="p-2 hover:bg-emerald-800 rounded-none transition-colors">
                     <span class="material-icons">logout</span>
                 </button>
             </div>

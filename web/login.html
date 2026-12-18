@@ -69,7 +69,8 @@
                     })
                 });
                 if (r.ok) {
-                    window.location.replace('/');
+                    const datos = await r.json().catch(() => ({}));
+                    window.location.replace(datos.debeCambiar ? '/cambiar-clave' : '/');
                     return;
                 }
                 const datos = await r.json().catch(() => ({}));

@@ -108,6 +108,7 @@ try {
     $aReemplazar = @(
         "web\index.html",
         "web\login.html",
+        "web\cambiar-clave.html",
         "web\css",
         "web\js",
         "web\img",
