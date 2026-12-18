@@ -13,20 +13,19 @@
     <link rel="icon" href="img/escudoMerlo.jpg">
 
     <!-- ==================================================================
-         DEPENDENCIAS EXTERNAS
-         Todas por CDN, sin paso de build. El sistema tiene que poder
-         mantenerse sin un desarrollador dedicado.
+         LIBRERIAS
+         Todas se sirven desde web/vendor/, no desde internet: si un CDN
+         cae o la red municipal lo bloquea, el visor sigue abriendo.
 
-         Tailwind se carga en su version de desarrollo: genera el CSS en el
-         navegador. Es lo que impide activar un Content-Security-Policy
-         estricto (ver la nota en server.js). Compilarlo a un .css estatico
-         es una mejora pendiente.
+         tailwind.css esta COMPILADO a partir de las clases que usan
+         index.html y js/*.js. Si se agregan clases nuevas de Tailwind hay
+         que recompilarlo (ver README, "Estilos").
          ================================================================== -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="vendor/tailwind.css">
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+    <link rel="stylesheet" href="vendor/material-icons/material-icons.css">
+    <script src="vendor/leaflet/leaflet.js"></script>
+    <script src="vendor/html2canvas.min.js"></script>
 
     <!-- ==================================================================
          ESTILOS Y LOGICA PROPIOS
@@ -40,27 +39,27 @@
     <!-- ==================================================================
          CABECERA: escudo, titulo y buscador por padron
          ================================================================== -->
-    <header class="h-16 bg-emerald-950 text-white flex items-center justify-between px-6 shadow-lg z-[2000] relative">   
-        <div class="flex items-center gap-4">
-            <button onclick="toggleLayers()" class="p-2 hover:bg-emerald-800 rounded-none transition-colors">
+    <header class="h-16 bg-emerald-950 text-white flex items-center justify-between gap-2 px-3 sm:px-6 shadow-lg z-[2000] relative">   
+        <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+            <button onclick="toggleLayers()" aria-label="Capas" class="p-2 hover:bg-emerald-800 rounded-none transition-colors">
                 <span class="material-icons">layers</span>
             </button>
             <div class="bg-emerald-600 p-2 rounded-none">
-                <img src="img/escudoMerlo.jpg" alt="Escudo Villa de Merlo" class="w-8 h-8 object-contain" onerror="this.src='https://via.placeholder.com/32?text=VM'">
+                <img src="img/escudoMerlo.jpg" alt="Escudo Villa de Merlo" class="w-8 h-8 object-contain" onerror="this.style.visibility='hidden'">
             </div>
-            <div class="border-l border-emerald-800 pl-4">
+            <div class="hidden md:block border-l border-emerald-800 pl-4">
                 <h1 class="text-sm font-black uppercase tracking-tight leading-none">Catastro Digital</h1>
                 <span class="text-[10px] text-emerald-400 uppercase font-bold tracking-widest">Villa de Merlo</span>
             </div>
         </div>
         
         <!-- Buscador de Padrón -->
-        <div class="flex items-center gap-3">
-            <input id="search-input" type="text" placeholder="Padrón o Nro Renta..." 
-                class="pl-4 pr-4 py-2 rounded-none bg-emerald-900 border border-emerald-800 text-sm focus:outline-none w-48 focus:ring-2 focus:ring-emerald-500 transition-all">
-            <button onclick="buscarPadron()" class="bg-emerald-600 hover:bg-emerald-500 px-5 py-2 rounded-none text-xs font-black uppercase transition-colors shadow-lg">Buscar</button>
-            <div class="border-l border-emerald-800 pl-3 flex items-center gap-2">
-                <span id="usuario-actual" class="text-[10px] text-emerald-400 uppercase font-bold tracking-widest"></span>
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+            <input id="search-input" inputmode="search" type="text" placeholder="Padrón o Nro Renta..." 
+                class="px-3 sm:px-4 py-2 rounded-none bg-emerald-900 border border-emerald-800 text-sm focus:outline-none w-full min-w-0 sm:w-48 focus:ring-2 focus:ring-emerald-500 transition-all">
+            <button onclick="buscarPadron()" class="shrink-0 bg-emerald-600 hover:bg-emerald-500 px-3 sm:px-5 py-2 rounded-none text-xs font-black uppercase transition-colors shadow-lg">Buscar</button>
+            <div class="shrink-0 border-l border-emerald-800 pl-2 sm:pl-3 flex items-center gap-2">
+                <span id="usuario-actual" class="hidden md:inline text-[10px] text-emerald-400 uppercase font-bold tracking-widest"></span>
                 <button onclick="cerrarSesion()" title="Cerrar sesión" class="p-2 hover:bg-emerald-800 rounded-none transition-colors">
                     <span class="material-icons">logout</span>
                 </button>

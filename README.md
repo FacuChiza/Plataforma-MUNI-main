@@ -165,6 +165,23 @@ el servicio**: sin usuarios nadie puede entrar.
 
 ---
 
+## Estilos y librerías
+
+El visor no carga nada de CDNs: Leaflet, html2canvas, los íconos y Tailwind se
+sirven desde `web/vendor/`. Solo los mapas de fondo vienen de internet.
+
+`web/vendor/tailwind.css` está compilado con las clases que usan `index.html` y
+`web/js/*.js`. **Si se agrega una clase de Tailwind que no se usaba antes**, hay
+que recompilarlo desde la carpeta del visor (necesita internet la primera vez):
+
+```bash
+npx tailwindcss@3.4.17 -c herramientas/tailwind/tailwind.config.js -i herramientas/tailwind/entrada.css -o web/vendor/tailwind.css --minify
+```
+
+Si no se recompila, la clase nueva simplemente no tiene efecto.
+
+---
+
 ## Trabajar sin acceso a la base
 
 La base municipal solo es alcanzable desde la red de la Municipalidad. Para
