@@ -73,7 +73,11 @@ function registroTemporal(clave) {
 // Rutas que se pueden pedir sin haber entrado: la pantalla de login, lo que
 // esa pantalla usa, y /health y /version, que usan el monitoreo y
 // SERVICIO-REINICIAR.bat. Ninguna de ellas devuelve datos del padrón.
-const RUTAS_PUBLICAS = new Set(['/login', '/logout', '/health', '/version', '/img/escudoMerlo.jpg']);
+const RUTAS_PUBLICAS = new Set([
+    '/login', '/logout', '/health', '/version',
+    '/img/escudoMerlo.jpg', '/img/fondo-login.jpg',
+    '/vendor/inter/inter.css', '/vendor/inter/inter-latin-wght-normal.woff2'
+]);
 
 // Lo único que puede usar quien entró con una contraseña temporal.
 const RUTAS_CAMBIO_CLAVE = new Set(['/cambiar-clave', '/api/sesion']);

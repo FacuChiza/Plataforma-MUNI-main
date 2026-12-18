@@ -458,3 +458,15 @@
 @media (max-width: 767px) {
     #pila-avisos { top: 72px; right: 8px; left: 8px; width: auto; }
 }
+
+/* ==========================================================================
+   IDENTIDAD
+   Franja con los cuatro colores del escudo (oro, rojo, celeste, verde) bajo
+   la cabecera, también en el login. Inter se sirve desde web/vendor/inter.
+   ========================================================================== */
+.franja-escudo { position: relative; }
+.franja-escudo::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+    background: linear-gradient(90deg, #f5c400 0 25%, #d7261e 25% 50%, #5bb8e8 50% 75%, #2f7d4f 75% 100%);
+    opacity: .9;
+}
