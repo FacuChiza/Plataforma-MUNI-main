@@ -40,12 +40,12 @@
     <!-- ==================================================================
          CABECERA: escudo, titulo y buscador por padron
          ================================================================== -->
-    <header class="franja-escudo h-16 bg-emerald-950 text-white flex items-center justify-between gap-2 px-3 sm:px-6 shadow-lg z-[2000] relative">   
+    <header class="franja-escudo h-16 bg-emerald-950 text-white flex items-center justify-between gap-2 px-2 sm:px-6 shadow-lg z-[2000] relative">   
         <div class="flex items-center gap-2 sm:gap-4 shrink-0">
-            <button onclick="toggleLayers()" aria-label="Capas" class="p-2 hover:bg-emerald-800 rounded-none transition-colors">
+            <button onclick="toggleLayers()" aria-label="Capas" class="p-1.5 sm:p-2 hover:bg-emerald-800 rounded-none transition-colors">
                 <span class="material-icons">layers</span>
             </button>
-            <div class="bg-emerald-600 p-2 rounded-none">
+            <div class="bg-emerald-600 p-1 sm:p-2 rounded-none">
                 <img src="img/escudoMerlo.jpg" alt="Escudo Villa de Merlo" class="w-8 h-8 object-contain" onerror="this.style.visibility='hidden'">
             </div>
             <div class="hidden md:block border-l border-emerald-800 pl-4">
@@ -55,16 +55,19 @@
         </div>
         
         <!-- Buscador de Padrón -->
-        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div class="flex items-center gap-1.5 sm:gap-3 min-w-0">
             <input id="search-input" inputmode="search" type="text" placeholder="Padrón o nomenclatura" aria-label="Buscar por padrón o nomenclatura" 
                 class="px-3 sm:px-4 py-2 rounded-none bg-emerald-900 border border-emerald-800 text-sm focus:outline-none w-full min-w-0 sm:w-48 focus:ring-2 focus:ring-emerald-500 transition-all">
             <button onclick="buscarPadron()" class="shrink-0 bg-emerald-600 hover:bg-emerald-500 px-3 sm:px-5 py-2 rounded-none text-xs font-black uppercase transition-colors shadow-lg">Buscar</button>
-            <div class="shrink-0 border-l border-emerald-800 pl-2 sm:pl-3 flex items-center gap-2">
+            <div class="shrink-0 border-l border-emerald-800 pl-1 sm:pl-3 flex items-center gap-1 sm:gap-2">
                 <span id="usuario-actual" class="hidden md:inline text-[10px] text-emerald-400 uppercase font-bold tracking-widest"></span>
+                <button id="boton-apariencia" onclick="alternarApariencia()" title="Apariencia: colores y paletas" aria-label="Apariencia" aria-expanded="false" class="p-1.5 sm:p-2 hover:bg-emerald-800 rounded-none transition-colors">
+                    <span class="material-icons">palette</span>
+                </button>
                 <a href="/cambiar-clave" title="Cambiar contraseña" aria-label="Cambiar contraseña" class="hidden sm:block p-2 hover:bg-emerald-800 rounded-none transition-colors">
                     <span class="material-icons">key</span>
                 </a>
-                <button onclick="cerrarSesion()" title="Cerrar sesión" aria-label="Cerrar sesión" class="p-2 hover:bg-emerald-800 rounded-none transition-colors">
+                <button onclick="cerrarSesion()" title="Cerrar sesión" aria-label="Cerrar sesión" class="p-1.5 sm:p-2 hover:bg-emerald-800 rounded-none transition-colors">
                     <span class="material-icons">logout</span>
                 </button>
             </div>

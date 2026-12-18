@@ -1,3 +1,13 @@
+/* --- COLOR DE ACENTO ---
+   Canales RGB del emerald de Tailwind. El panel de Apariencia los pisa con
+   style en <html>; si no hay nada guardado, quedan estos. */
+:root {
+    --acento-50: 236 253 245; --acento-100: 209 250 229; --acento-200: 167 243 208;
+    --acento-300: 110 231 183; --acento-400: 52 211 153; --acento-500: 16 185 129;
+    --acento-600: 5 150 105; --acento-700: 4 120 87; --acento-800: 6 95 70;
+    --acento-900: 6 78 59; --acento-950: 2 44 34;
+}
+
  /* --- ESTILOS GLOBALES --- */
         body, html { height: 100%; margin: 0; overflow: hidden; font-family: 'Inter', sans-serif; }
         #map { height: calc(100vh - 64px); width: 100%; background: #f8fafc; position: relative; }
@@ -86,13 +96,13 @@
 
         /* Botón de impresión */
         .print-btn {
-            background-color: #10b981; color: white; padding: 12px; border-radius: 0px;
+            background-color: rgb(var(--acento-500)); color: white; padding: 12px; border-radius: 0px;
             font-weight: 800; display: flex; align-items: center; justify-content: center;
             gap: 8px; transition: all 0.2s; margin-bottom: 0;
             box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
             text-transform: uppercase; font-size: 11px; letter-spacing: 1px;
         }
-        .print-btn:hover { background-color: #059669; transform: translateY(-2px); }
+        .print-btn:hover { background-color: rgb(var(--acento-600)); transform: translateY(-2px); }
 
         .print-action {
             min-height: 42px; padding: 9px 14px; border-radius: 2px;
@@ -104,10 +114,10 @@
         .print-action .material-icons { font-size: 17px; }
         .print-action:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
         .print-btn-certificado {
-            background-color: #0f766e; color: white;
+            background-color: rgb(var(--acento-700)); color: white;
             box-shadow: 0 4px 12px rgba(15, 118, 110, 0.2);
         }
-        .print-btn-certificado:hover { background-color: #115e59; transform: translateY(-2px); }
+        .print-btn-certificado:hover { background-color: rgb(var(--acento-800)); transform: translateY(-2px); }
 
         /* Boton del Libre Deuda de Faltas (Juzgado de Faltas).
            Mismo patron visual que .print-btn con otro color, para que se
@@ -160,7 +170,7 @@
     background: #f1f5f9;
     border-bottom: 1px solid #e2e8f0;
 }
-.bloque-cab .material-icons { font-size: 15px; color: #047857; }
+.bloque-cab .material-icons { font-size: 15px; color: rgb(var(--acento-700)); }
 .bloque-cab h4 {
     margin: 0;
     font-size: 10px;
@@ -239,7 +249,7 @@
 
 /* Foco visible en el buscador: accesibilidad y claridad de estado */
 #search-input:focus {
-    outline: 2px solid #10b981;
+    outline: 2px solid rgb(var(--acento-500));
     outline-offset: 1px;
 }
 
@@ -277,9 +287,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #ecfdf5;
+    background: rgb(var(--acento-50));
     border: 1px solid #a7f3d0;
-    color: #047857;
+    color: rgb(var(--acento-700));
     font-size: 9.5px;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
@@ -315,7 +325,7 @@
     height: 15px;
     padding: 0 5px;
     margin-left: 5px;
-    background: #047857;
+    background: rgb(var(--acento-700));
     color: #fff;
     font-size: 9px;
     font-weight: 800;
@@ -408,12 +418,12 @@
 /* Botones de documentos: uno principal (plancheta) y dos secundarios del
    mismo estilo. Se distinguen por ícono y nombre, no por tres colores. */
 #parcel-modal .print-action { box-shadow: none; text-transform: uppercase; font-size: 11px; letter-spacing: .06em; }
-#parcel-modal .print-btn { background: #047857; color: #fff; border: 1px solid #047857; }
-#parcel-modal .print-btn:hover { background: #065f46; transform: none; }
+#parcel-modal .print-btn { background: rgb(var(--acento-700)); color: #fff; border: 1px solid rgb(var(--acento-700)); }
+#parcel-modal .print-btn:hover { background: rgb(var(--acento-800)); transform: none; }
 #parcel-modal .print-btn-faltas,
-#parcel-modal .print-btn-certificado { background: #fff; color: #065f46; border: 1px solid #a7c4b8; padding: 9px 14px; }
+#parcel-modal .print-btn-certificado { background: #fff; color: rgb(var(--acento-800)); border: 1px solid rgb(var(--acento-200)); padding: 9px 14px; }
 #parcel-modal .print-btn-faltas:hover,
-#parcel-modal .print-btn-certificado:hover { background: #ecfdf5; border-color: #047857; transform: none; }
+#parcel-modal .print-btn-certificado:hover { background: rgb(var(--acento-50)); border-color: rgb(var(--acento-700)); transform: none; }
 #parcel-modal .modal-footer { flex-wrap: nowrap; gap: 8px; padding: 12px; }
 #parcel-modal .modal-footer .print-action { flex: 1 1 0; padding: 9px 8px; white-space: nowrap; }
 @media (max-width: 767px) {
@@ -449,7 +459,7 @@
 .aviso-advertencia .aviso-icono { color: #d97706; }
 .aviso-error .aviso-icono { color: #dc2626; }
 .aviso-texto { flex: 1; min-width: 0; }
-.aviso-mas { margin-top: 2px; font-size: 11.5px; font-weight: 700; color: #047857; text-decoration: underline; }
+.aviso-mas { margin-top: 2px; font-size: 11.5px; font-weight: 700; color: rgb(var(--acento-700)); text-decoration: underline; }
 .aviso-detalle { margin-top: 4px; color: #475569; }
 .aviso-cerrar { color: #94a3b8; padding: 0 2px; line-height: 0; }
 .aviso-cerrar:hover { color: #334155; }
@@ -488,4 +498,33 @@
     padding: 8px 12px; cursor: pointer; font-size: 13px; font-variant-numeric: tabular-nums;
 }
 .sugerencias li small { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #64748b; font-weight: 700; }
-.sugerencias li:hover, .sugerencias li.activa { background: #ecfdf5; }
+.sugerencias li:hover, .sugerencias li.activa { background: rgb(var(--acento-50)); }
+
+/* ---------------------------------------------------------------------------
+   PANEL DE APARIENCIA (paletas y colores a gusto)
+   --------------------------------------------------------------------------- */
+.panel-apariencia {
+    position: fixed; top: 72px; right: 12px; z-index: 2100; width: 300px; max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 90px); overflow-y: auto;
+    background: #fff; border: 1px solid #e2e8f0; border-top: 3px solid rgb(var(--acento-600));
+    box-shadow: 0 12px 32px rgba(15, 23, 42, .18); padding: 12px 14px 14px; font-size: 13px; color: #1e293b;
+    display: none;
+}
+.panel-apariencia.abierto { display: block; }
+.apariencia-cab { display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 14px; }
+.apariencia-cerrar { color: #64748b; padding: 2px; line-height: 0; }
+.apariencia-cerrar:hover { color: #0f172a; }
+.apariencia-seccion { margin: 12px 0 6px; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #64748b; }
+.paletas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.paleta { display: flex; flex-direction: column; gap: 5px; padding: 7px; border: 1px solid #e2e8f0; background: #fff; text-align: left; cursor: pointer; }
+.paleta:hover { border-color: #94a3b8; }
+.paleta.activa { border-color: rgb(var(--acento-600)); box-shadow: inset 0 0 0 1px rgb(var(--acento-600)); }
+.paleta-colores { display: flex; height: 14px; }
+.paleta-colores i { flex: 1; }
+.paleta-nombre { font-size: 11.5px; font-weight: 600; }
+.apariencia-fila { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 0; }
+.apariencia-fila input[type="color"] { width: 42px; height: 26px; padding: 0; border: 1px solid #cbd5e1; background: none; cursor: pointer; }
+.apariencia-fila input[type="range"] { width: 120px; accent-color: rgb(var(--acento-600)); }
+.apariencia-restablecer { margin-top: 10px; width: 100%; padding: 8px; border: 1px solid #cbd5e1; font-weight: 700; font-size: 12px; background: #f8fafc; }
+.apariencia-restablecer:hover { background: #f1f5f9; }
+.apariencia-nota { margin: 8px 0 0; font-size: 11px; color: #64748b; }

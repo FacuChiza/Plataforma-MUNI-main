@@ -4828,3 +4828,210 @@ ${p._DEMO ? `
             cargarOpcionesFiltro();
             cargarRubrosComercio();
         };
+
+        // ====================================================================
+        // APARIENCIA: PALETAS Y COLORES A GUSTO
+        // --------------------------------------------------------------------
+        // Preferencia de cada navegador (localStorage), no del servidor: no
+        // toca datos ni afecta a otros usuarios. El acento de la interfaz sale
+        // de las variables --acento-* (ver tailwind.config.js y app.css); los
+        // colores del mapa pisan los objetos ESTILO_* y se repintan las capas.
+        // ====================================================================
+        const CLAVE_APARIENCIA = 'apariencia-visor';
+        const MAPA_ORIGINAL = {
+            parcelas: ESTILO_BASE.color, seleccion: ESTILO_SELECCION.color,
+            manzana: ESTILO_MANZANA.color, grosor: ESTILO_BASE.weight
+        };
+
+        // acento: null = el emerald original, exacto, sin recalcular.
+        const PALETAS = [
+            { id: 'original', nombre: 'Esmeralda', acento: null,
+              parcelas: '#14b8a6', seleccion: '#f59e0b', manzana: '#0ea5e9' },
+            { id: 'azul', nombre: 'Azul institucional', acento: '#1d4ed8',
+              parcelas: '#3b82f6', seleccion: '#f97316', manzana: '#a855f7' },
+            { id: 'escudo', nombre: 'Colores del escudo', acento: '#2f7d4f',
+              parcelas: '#2f7d4f', seleccion: '#d7261e', manzana: '#5bb8e8' },
+            { id: 'grafito', nombre: 'Grafito', acento: '#475569',
+              parcelas: '#64748b', seleccion: '#e11d48', manzana: '#0284c7' },
+            { id: 'tierra', nombre: 'Tierra', acento: '#9a3412',
+              parcelas: '#b45309', seleccion: '#2563eb', manzana: '#15803d' },
+            { id: 'contraste', nombre: 'Alto contraste', acento: '#111827',
+              parcelas: '#1d4ed8', seleccion: '#facc15', manzana: '#db2777', grosor: 1.3 }
+        ];
+
+        function hexARgb(hex) {
+            const n = parseInt(hex.replace('#', ''), 16);
+            return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+        }
+        function rgbAHex(rgb) {
+            return '#' + rgb.map((c) => Math.round(c).toString(16).padStart(2, '0')).join('');
+        }
+
+        // Escala 50..950 a partir de un color base (que queda como 600):
+        // mezcla con blanco hacia los claros y con negro hacia los oscuros.
+        function escalaDeAcento(hex) {
+            const base = hexARgb(hex);
+            const mezcla = (destino, t) => base.map((c) => c + (destino - c) * t);
+            return {
+                50: mezcla(255, 0.94), 100: mezcla(255, 0.86), 200: mezcla(255, 0.7),
+                300: mezcla(255, 0.5), 400: mezcla(255, 0.28), 500: mezcla(255, 0.12),
+                600: base, 700: mezcla(0, 0.18), 800: mezcla(0, 0.34),
+                900: mezcla(0, 0.48), 950: mezcla(0, 0.66)
+            };
+        }
+
+        function leerApariencia() {
+            try {
+                const guardada = JSON.parse(localStorage.getItem(CLAVE_APARIENCIA) || 'null');
+                if (guardada && typeof guardada === 'object') return guardada;
+            } catch (e) { /* preferencia corrupta: se ignora */ }
+            return { paleta: 'original' };
+        }
+
+        // Convierte lo guardado en valores concretos: paleta base + retoques.
+        function resolverApariencia(pref) {
+            const paleta = PALETAS.find((p) => p.id === pref.paleta) || PALETAS[0];
+            return {
+                acento: pref.acento !== undefined ? pref.acento : paleta.acento,
+                parcelas: pref.parcelas || paleta.parcelas,
+                seleccion: pref.seleccion || paleta.seleccion,
+                manzana: pref.manzana || paleta.manzana,
+                grosor: Number(pref.grosor) || paleta.grosor || MAPA_ORIGINAL.grosor
+            };
+        }
+
+        function aplicarAcento(hex) {
+            const raiz = document.documentElement.style;
+            Object.keys(escalaDeAcento('#000000')).forEach((t) => raiz.removeProperty(`--acento-${t}`));
+            if (!hex) return;
+            const escala = escalaDeAcento(hex);
+            Object.entries(escala).forEach(([t, rgb]) => {
+                raiz.setProperty(`--acento-${t}`, rgb.map(Math.round).join(' '));
+            });
+        }
+
+        function aplicarColoresMapa(v) {
+            const baseAnterior = { color: ESTILO_BASE.color, weight: ESTILO_BASE.weight };
+            Object.assign(ESTILO_BASE, { color: v.parcelas, fillColor: v.parcelas, weight: v.grosor });
+            Object.assign(ESTILO_HOVER, { color: rgbAHex(hexARgb(v.parcelas).map((c) => c * 0.7)), fillColor: v.parcelas });
+            Object.assign(ESTILO_SELECCION, { color: v.seleccion, fillColor: v.seleccion });
+            Object.assign(ESTILO_MANZANA, { color: v.manzana, fillColor: v.manzana });
+
+            // Repinta solo lo que estaba en el estilo base, la selección y la
+            // manzana resaltada. El resultado de un filtro queda como está.
+            geojsonLayer.eachLayer((grupo) => {
+                const capas = grupo.eachLayer ? [] : [grupo];
+                if (grupo.eachLayer) grupo.eachLayer((l) => capas.push(l));
+                capas.forEach((l) => {
+                    if (!l.setStyle || !l.options) return;
+                    if (l === selectedLayer) l.setStyle(ESTILO_SELECCION);
+                    else if (manzanaResaltada.includes(l)) l.setStyle(ESTILO_MANZANA);
+                    else if (l.options.color === baseAnterior.color && l.options.weight === baseAnterior.weight) l.setStyle(ESTILO_BASE);
+                });
+            });
+        }
+
+        function aplicarApariencia(pref) {
+            const v = resolverApariencia(pref);
+            aplicarAcento(v.acento);
+            aplicarColoresMapa(v);
+            return v;
+        }
+
+        function guardarApariencia(pref) {
+            try { localStorage.setItem(CLAVE_APARIENCIA, JSON.stringify(pref)); } catch (e) { /* modo privado */ }
+            const v = aplicarApariencia(pref);
+            pintarPanelApariencia(pref, v);
+        }
+
+        // Se aplica apenas carga el script para que no parpadee el verde.
+        aplicarApariencia(leerApariencia());
+
+        function pintarPanelApariencia(pref, v) {
+            const panel = document.getElementById('panel-apariencia');
+            if (!panel) return;
+            panel.querySelectorAll('[data-paleta]').forEach((b) => {
+                const activa = b.dataset.paleta === pref.paleta && !pref.acento && !pref.parcelas && !pref.seleccion && !pref.manzana && !pref.grosor;
+                b.classList.toggle('activa', activa);
+                b.setAttribute('aria-pressed', activa ? 'true' : 'false');
+            });
+            const acentoActual = v.acento || '#059669';
+            panel.querySelector('[data-campo="acento"]').value = acentoActual;
+            panel.querySelector('[data-campo="parcelas"]').value = v.parcelas;
+            panel.querySelector('[data-campo="seleccion"]').value = v.seleccion;
+            panel.querySelector('[data-campo="manzana"]').value = v.manzana;
+            panel.querySelector('[data-campo="grosor"]').value = v.grosor;
+        }
+
+        function crearPanelApariencia() {
+            const panel = document.createElement('div');
+            panel.id = 'panel-apariencia';
+            panel.className = 'panel-apariencia';
+            panel.setAttribute('role', 'dialog');
+            panel.setAttribute('aria-label', 'Apariencia');
+            panel.setAttribute('data-html2canvas-ignore', 'true');
+
+            const muestras = PALETAS.map((p) => `
+                <button type="button" class="paleta" data-paleta="${p.id}" aria-pressed="false">
+                    <span class="paleta-colores">
+                        <i style="background:${p.acento || '#059669'}"></i><i style="background:${p.parcelas}"></i><i style="background:${p.seleccion}"></i><i style="background:${p.manzana}"></i>
+                    </span>
+                    <span class="paleta-nombre">${escaparHtml(p.nombre)}</span>
+                </button>`).join('');
+
+            panel.innerHTML = `
+                <div class="apariencia-cab">
+                    <span>Apariencia</span>
+                    <button type="button" class="apariencia-cerrar" aria-label="Cerrar"><span class="material-icons">close</span></button>
+                </div>
+                <div class="apariencia-seccion">Paletas</div>
+                <div class="paletas">${muestras}</div>
+                <div class="apariencia-seccion">A gusto</div>
+                <label class="apariencia-fila">Interfaz <input type="color" data-campo="acento"></label>
+                <label class="apariencia-fila">Parcelas <input type="color" data-campo="parcelas"></label>
+                <label class="apariencia-fila">Selección <input type="color" data-campo="seleccion"></label>
+                <label class="apariencia-fila">Manzana buscada <input type="color" data-campo="manzana"></label>
+                <label class="apariencia-fila">Grosor de línea <input type="range" min="0.4" max="2.5" step="0.1" data-campo="grosor"></label>
+                <button type="button" class="apariencia-restablecer">Volver a la original</button>
+                <p class="apariencia-nota">Se guarda solo en este navegador.</p>`;
+
+            panel.querySelector('.apariencia-cerrar').addEventListener('click', () => alternarApariencia(false));
+            panel.querySelectorAll('[data-paleta]').forEach((b) => {
+                b.addEventListener('click', () => guardarApariencia({ paleta: b.dataset.paleta }));
+            });
+            panel.querySelectorAll('[data-campo]').forEach((input) => {
+                input.addEventListener('input', () => {
+                    const pref = leerApariencia();
+                    pref[input.dataset.campo] = input.type === 'range' ? Number(input.value) : input.value;
+                    guardarApariencia(pref);
+                });
+            });
+            panel.querySelector('.apariencia-restablecer').addEventListener('click', () => guardarApariencia({ paleta: 'original' }));
+
+            document.body.appendChild(panel);
+            return panel;
+        }
+
+        function alternarApariencia(mostrar) {
+            const panel = document.getElementById('panel-apariencia') || crearPanelApariencia();
+            const abrir = mostrar === undefined ? !panel.classList.contains('abierto') : mostrar;
+            panel.classList.toggle('abierto', abrir);
+            const boton = document.getElementById('boton-apariencia');
+            if (boton) boton.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+            if (abrir) {
+                const pref = leerApariencia();
+                pintarPanelApariencia(pref, resolverApariencia(pref));
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            const panel = document.getElementById('panel-apariencia');
+            if (panel && panel.classList.contains('abierto')) alternarApariencia(false);
+        });
+        document.addEventListener('click', (e) => {
+            const panel = document.getElementById('panel-apariencia');
+            if (!panel || !panel.classList.contains('abierto')) return;
+            if (panel.contains(e.target) || e.target.closest('#boton-apariencia')) return;
+            alternarApariencia(false);
+        });
