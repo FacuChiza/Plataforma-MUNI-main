@@ -4505,14 +4505,19 @@ ${p._DEMO ? `
                 const dataM = await traerDelPlano('manzanas');
                 if (dataM) manzanasData = dataM.features || [];
 
+                // El nombre visible tiene que seguir conteniendo "Barrios",
+                // "Parcelas", "Manzanas" y "Edificado": los eventos de abajo
+                // reconocen la capa por ese texto.
+                const capaEtiqueta = (nombre, detalle, muestra) =>
+                    `<span class="capa-muestra ${muestra}"></span><span class="capa-texto"><span class="capa-nombre">${nombre}</span><span class="capa-detalle">${detalle}</span></span>`;
                 const overlays = {
-                    "<span class='text-sm font-bold text-slate-700 ml-1'>Ejido Municipal</span>": ejidoLayer,
-                    "<span class='text-sm font-bold text-slate-700 ml-1'>Hidrografía</span>": hidrografiaLayer,
-                    "<span class='text-sm font-bold text-slate-700 ml-1'>Barrios</span>": barriosLayer,
-                    "<span class='text-sm font-bold text-slate-700 ml-1'>Plano Parcelario</span>": geojsonLayer,
-                    "<span class='text-sm font-bold text-slate-700 ml-1'>Edificado 2026</span>": edificadoLayer,
-                    "<span class='text-sm font-bold text-slate-700 ml-1'>Parcelas</span>": labelsLayer, 
-                    "<span class='text-sm font-bold text-slate-700 ml-1'>Manzanas</span>": manzanasLayer
+                    [capaEtiqueta('Ejido municipal', 'Límite del municipio', 'muestra-ejido')]: ejidoLayer,
+                    [capaEtiqueta('Hidrografía', 'Ríos y arroyos', 'muestra-agua')]: hidrografiaLayer,
+                    [capaEtiqueta('Barrios', 'Nombre de cada barrio', 'muestra-texto')]: barriosLayer,
+                    [capaEtiqueta('Plano parcelario', 'Polígonos de los lotes', 'muestra-plano')]: geojsonLayer,
+                    [capaEtiqueta('Edificado 2026', 'Superficie construida', 'muestra-edificado')]: edificadoLayer,
+                    [capaEtiqueta('Parcelas', 'Número sobre cada lote', 'muestra-texto')]: labelsLayer,
+                    [capaEtiqueta('Manzanas', 'Número de manzana', 'muestra-texto')]: manzanasLayer
                 };
 
                 const ctrl = L.control.layers(null, overlays, { collapsed: false }).addTo(map);
@@ -4847,9 +4852,9 @@ ${p._DEMO ? `
         const PALETAS = [
             { id: 'original', nombre: 'Esmeralda', acento: null,
               parcelas: '#14b8a6', seleccion: '#f59e0b', manzana: '#0ea5e9' },
-            { id: 'azul', nombre: 'Azul institucional', acento: '#1d4ed8',
+            { id: 'azul', nombre: 'Institucional', acento: '#1d4ed8',
               parcelas: '#3b82f6', seleccion: '#f97316', manzana: '#a855f7' },
-            { id: 'escudo', nombre: 'Colores del escudo', acento: '#2f7d4f',
+            { id: 'escudo', nombre: 'Escudo', acento: '#2f7d4f',
               parcelas: '#2f7d4f', seleccion: '#d7261e', manzana: '#5bb8e8' },
             { id: 'grafito', nombre: 'Grafito', acento: '#475569',
               parcelas: '#64748b', seleccion: '#e11d48', manzana: '#0284c7' },
@@ -4913,6 +4918,7 @@ ${p._DEMO ? `
         function aplicarColoresMapa(v) {
             const baseAnterior = { color: ESTILO_BASE.color, weight: ESTILO_BASE.weight };
             Object.assign(ESTILO_BASE, { color: v.parcelas, fillColor: v.parcelas, weight: v.grosor });
+            document.documentElement.style.setProperty('--color-parcelas', v.parcelas);
             Object.assign(ESTILO_HOVER, { color: rgbAHex(hexARgb(v.parcelas).map((c) => c * 0.7)), fillColor: v.parcelas });
             Object.assign(ESTILO_SELECCION, { color: v.seleccion, fillColor: v.seleccion });
             Object.assign(ESTILO_MANZANA, { color: v.manzana, fillColor: v.manzana });
@@ -4971,29 +4977,41 @@ ${p._DEMO ? `
             panel.setAttribute('aria-label', 'Apariencia');
             panel.setAttribute('data-html2canvas-ignore', 'true');
 
-            const muestras = PALETAS.map((p) => `
-                <button type="button" class="paleta" data-paleta="${p.id}" aria-pressed="false">
-                    <span class="paleta-colores">
-                        <i style="background:${p.acento || '#059669'}"></i><i style="background:${p.parcelas}"></i><i style="background:${p.seleccion}"></i><i style="background:${p.manzana}"></i>
+            const muestras = PALETAS.map((p) => {
+                const acento = p.acento || '#059669';
+                const grilla = `linear-gradient(${p.parcelas} 1px, transparent 1px), linear-gradient(90deg, ${p.parcelas} 1px, transparent 1px)`;
+                return `
+                <button type="button" class="paleta" data-paleta="${p.id}" aria-pressed="false" title="${escaparHtml(p.nombre)}">
+                    <span class="paleta-mini" aria-hidden="true">
+                        <b style="background:${rgbAHex(escalaDeAcento(acento)[950])}"></b>
+                        <i style="background-image:${grilla}"></i>
+                        <u style="background:${p.manzana}"></u>
+                        <em style="background:${p.seleccion}"></em>
                     </span>
-                    <span class="paleta-nombre">${escaparHtml(p.nombre)}</span>
-                </button>`).join('');
+                    <span class="paleta-pie">
+                        <span class="paleta-nombre">${escaparHtml(p.nombre)}</span>
+                        <span class="paleta-check material-icons">check_circle</span>
+                    </span>
+                </button>`;
+            }).join('');
 
             panel.innerHTML = `
                 <div class="apariencia-cab">
-                    <span>Apariencia</span>
+                    <div><small>Preferencias</small><strong>Apariencia</strong></div>
                     <button type="button" class="apariencia-cerrar" aria-label="Cerrar"><span class="material-icons">close</span></button>
                 </div>
                 <div class="apariencia-seccion">Paletas</div>
                 <div class="paletas">${muestras}</div>
-                <div class="apariencia-seccion">A gusto</div>
+                <div class="apariencia-seccion">Ajuste fino</div>
                 <label class="apariencia-fila">Interfaz <input type="color" data-campo="acento"></label>
                 <label class="apariencia-fila">Parcelas <input type="color" data-campo="parcelas"></label>
                 <label class="apariencia-fila">Selección <input type="color" data-campo="seleccion"></label>
                 <label class="apariencia-fila">Manzana buscada <input type="color" data-campo="manzana"></label>
                 <label class="apariencia-fila">Grosor de línea <input type="range" min="0.4" max="2.5" step="0.1" data-campo="grosor"></label>
-                <button type="button" class="apariencia-restablecer">Volver a la original</button>
-                <p class="apariencia-nota">Se guarda solo en este navegador.</p>`;
+                <div class="apariencia-pie">
+                    <p class="apariencia-nota">Se guarda en este navegador.</p>
+                    <button type="button" class="apariencia-restablecer">Restablecer</button>
+                </div>`;
 
             panel.querySelector('.apariencia-cerrar').addEventListener('click', () => alternarApariencia(false));
             panel.querySelectorAll('[data-paleta]').forEach((b) => {
