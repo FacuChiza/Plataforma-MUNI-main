@@ -132,11 +132,10 @@ arrancar. El estado de la conexión se puede consultar en `/health`.
 Los GeoJSON **sí** están (`web/datos/`, 19,4 MB optimizados): al descargar, el
 mapa funciona enseguida.
 
-En el servidor municipal corre con PM2:
-
-```bash
-pm2 restart sig-merlo
-```
+En el servidor municipal corre como Servicio de Windows (`VisorCatastralMerlo`,
+puerto 8002), instalado por `INSTALAR.bat` mediante NSSM. Para reiniciarlo,
+`SERVICIO-REINICIAR.bat` como administrador. Los logs quedan en
+`servidor\logs\` y no se versionan.
 
 ---
 
