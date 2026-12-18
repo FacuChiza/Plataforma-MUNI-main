@@ -405,7 +405,11 @@
         // Sirve para que al abrir una parcela se vea la manzana entera y las
         // calles que la rodean, en vez de un polígono suelto sin referencias.
         // ====================================================================
-        const ESTILO_BASE = { color: '#13f8bc', weight: 0.8, fillOpacity: 0.05, fillColor: '#10abb9' };
+        // Tono sobrio a propósito: las parcelas son el fondo de trabajo, y lo
+        // que tiene que resaltar es lo que se toca (hover), lo que se eligió
+        // (selección, ámbar) y el resultado de un filtro.
+        const ESTILO_BASE = { color: '#14b8a6', weight: 0.7, fillOpacity: 0.03, fillColor: '#14b8a6' };
+        const ESTILO_HOVER = { color: '#0f766e', weight: 2.2, fillOpacity: 0.18, fillColor: '#14b8a6' };
         const ESTILO_MANZANA = { color: '#0ea5e9', weight: 1.6, fillOpacity: 0.12, fillColor: '#0ea5e9' };
         const ESTILO_SELECCION = { color: '#f59e0b', weight: 3, fillOpacity: 0.4, fillColor: '#f59e0b' };
 
@@ -2192,11 +2196,21 @@ ${p._DEMO ? `
 
             barriosLabelsLayer.clearLayers();
             if (showBarrios && zoom >= 15) {
+                // Los nombres de barrio que se pisarían con uno ya puesto no se
+                // dibujan: aparecen al acercarse. Se estima la caja de cada
+                // nombre en píxeles a partir de su largo.
+                const ocupadas = [];
+                const choca = (c) => ocupadas.some((o) => c.x1 < o.x2 && c.x2 > o.x1 && c.y1 < o.y2 && c.y2 > o.y1);
                 barriosData.forEach(feature => {
                     const p = feature.properties;
                     const textValue = p.Nombre || p.NOMBRE || p.nombre || p.BARRIO || "";
                     if (textValue && feature.center) {
                         if (bounds.contains(feature.center)) {
+                            const pt = map.latLngToContainerPoint(feature.center);
+                            const ancho = String(textValue).length * 8.5 + 12;
+                            const caja = { x1: pt.x - ancho / 2, x2: pt.x + ancho / 2, y1: pt.y - 11, y2: pt.y + 11 };
+                            if (choca(caja)) return;
+                            ocupadas.push(caja);
                             L.marker(feature.center, {
                                 icon: L.divIcon({ className: 'barrio-label', html: `<span>${textValue}</span>`, iconSize: [0, 0] }),
                                 interactive: false, pane: 'markerPane'
@@ -4344,8 +4358,18 @@ ${p._DEMO ? `
                 const data = await traerDelPlano('parcelas');
                 if (data) {
                     L.geoJSON(data, {
-                        style: { color: '#13f8bc', weight: 0.8, fillOpacity: 0.05, fillColor: '#10abb9' },
+                        style: ESTILO_BASE,
                         onEachFeature: (f, l) => {
+                            // Resaltado al pasar el mouse. Solo toca parcelas que
+                            // están en el estilo base: nunca pisa una selección,
+                            // una manzana resaltada ni el resultado de un filtro.
+                            l.on('mouseover', () => {
+                                if (l.options.color === ESTILO_BASE.color && l.options.weight === ESTILO_BASE.weight) l.setStyle(ESTILO_HOVER);
+                            });
+                            l.on('mouseout', () => {
+                                if (l.options.color === ESTILO_HOVER.color && l.options.weight === ESTILO_HOVER.weight) l.setStyle(ESTILO_BASE);
+                            });
+
                             // Índices de manzanas, padrones y nomenclaturas: se arman
                             // mientras Leaflet crea las capas, sin recorrer
                             // todo de nuevo después.
