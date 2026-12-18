@@ -429,7 +429,8 @@
    AVISOS (ver avisar() en app.js)
    ========================================================================== */
 #pila-avisos {
-    position: fixed; top: 76px; right: 16px; z-index: 5000;
+    /* Debajo de la cabecera (2000) para no tapar las sugerencias del buscador. */
+    position: fixed; top: 76px; right: 16px; z-index: 1900;
     display: flex; flex-direction: column; gap: 8px; width: min(360px, calc(100vw - 32px));
     pointer-events: none;
 }
@@ -455,6 +456,10 @@
 .aviso-cerrar .material-icons { font-size: 18px; }
 .aviso-saliendo { opacity: 0; transform: translateX(12px); transition: opacity .2s, transform .2s; }
 @keyframes aviso-entra { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+/* Con la ficha abierta, los avisos se corren a su izquierda. */
+@media (min-width: 768px) {
+    body:has(#parcel-modal.flex) #pila-avisos { right: 476px; }
+}
 @media (max-width: 767px) {
     #pila-avisos { top: 72px; right: 8px; left: 8px; width: auto; }
 }
@@ -470,3 +475,17 @@
     background: linear-gradient(90deg, #f5c400 0 25%, #d7261e 25% 50%, #5bb8e8 50% 75%, #2f7d4f 75% 100%);
     opacity: .9;
 }
+
+/* Sugerencias del buscador (ver iniciarBuscador en app.js) */
+.sugerencias {
+    position: absolute; top: calc(100% + 6px); left: 0; z-index: 3000;
+    width: max(100%, 280px); margin: 0; padding: 4px 0; list-style: none;
+    background: #fff; color: #0f172a; border: 1px solid #e2e8f0;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, .2);
+}
+.sugerencias li {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+    padding: 8px 12px; cursor: pointer; font-size: 13px; font-variant-numeric: tabular-nums;
+}
+.sugerencias li small { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #64748b; font-weight: 700; }
+.sugerencias li:hover, .sugerencias li.activa { background: #ecfdf5; }

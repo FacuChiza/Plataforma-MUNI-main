@@ -4562,6 +4562,35 @@ ${p._DEMO ? `
         function buscarPadron() {
             const val = document.getElementById('search-input').value.trim();
             if(!val) return;
+            cerrarSugerencias();
+
+            // ----------------------------------------------------------------
+            // BÚSQUEDA POR NOMENCLATURA
+            //   16 a 22 dígitos: una parcela (se abre su ficha igual que con un
+            //   clic). 10 dígitos: una manzana (se encuadra y se resalta).
+            //   Puntos, guiones y espacios se ignoran. Si no es nomenclatura,
+            //   sigue la búsqueda por padrón de siempre.
+            // ----------------------------------------------------------------
+            const nomen = normalizarNomenclatura(val);
+            if (/^\d{16,22}$/.test(nomen) && !/[-]/.test(val)) {
+                const capas = indiceNomenclaturas.get(nomen) || indiceNomenclaturas.get(nomen.padEnd(22, '0'));
+                if (capas && capas.length) {
+                    capas[0].fire('click');
+                    return;
+                }
+            }
+            if (/^\d{10}$/.test(nomen) && indiceManzanas.has(nomen)) {
+                deseleccionarParcela();
+                const grupo = indiceManzanas.get(nomen);
+                const limites = L.latLngBounds([]);
+                for (const l of grupo) {
+                    if (l.getBounds) limites.extend(l.getBounds());
+                    try { l.setStyle(ESTILO_MANZANA); manzanaResaltada.push(l); } catch (e) { /* ignorar */ }
+                }
+                if (limites.isValid()) map.fitBounds(limites, { padding: [60, 60], maxZoom: 19 });
+                avisar(`Manzana ${nomen.substring(4, 10)} de la sección ${nomen.substring(0, 4)}: ${grupo.length} parcelas. Tocá una para ver su ficha.`);
+                return;
+            }
             
             let found = false;
             let nomenclaturaEncontrada = null;
@@ -4675,8 +4704,104 @@ ${p._DEMO ? `
                 const input = document.getElementById('search-input');
                 input.classList.add('ring-2', 'ring-red-500');
                 setTimeout(() => input.classList.remove('ring-2', 'ring-red-500'), 2000);
+                avisar(`No se encontró "${escaparHtml(val)}" en el plano.`, { tipo: 'advertencia', duracion: 5000 });
             }
         }
+
+        function escaparHtml(texto) {
+            return String(texto).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        // ====================================================================
+        // SUGERENCIAS DEL BUSCADOR
+        // --------------------------------------------------------------------
+        // Mientras se escribe, muestra hasta 8 padrones o nomenclaturas del
+        // plano que empiezan con lo escrito. Sale de los índices que ya están
+        // en memoria (indiceBusqueda e indiceNomenclaturas): no consulta la base.
+        // ====================================================================
+        function sugerenciasPara(texto) {
+            const val = texto.trim();
+            if (val.length < 3) return [];
+            const salida = [];
+            const vistos = new Set();
+            const agregar = (valor, tipo) => {
+                if (salida.length >= 8 || vistos.has(valor)) return;
+                vistos.add(valor);
+                salida.push({ valor, tipo });
+            };
+            const nomen = normalizarNomenclatura(val);
+            const pareceNomenclatura = /^\d{5,}$/.test(nomen) && !/-/.test(val);
+            if (pareceNomenclatura) {
+                for (const clave of indiceNomenclaturas.keys()) {
+                    if (clave.startsWith(nomen)) agregar(clave, 'Nomenclatura');
+                    if (salida.length >= 8) break;
+                }
+            }
+            if (indiceBusqueda && salida.length < 8) {
+                const buscado = val.toUpperCase();
+                for (const clave of indiceBusqueda.keys()) {
+                    if (/^\d{16,}$/.test(clave)) continue;
+                    if (clave.toUpperCase().startsWith(buscado)) agregar(clave, 'Padrón');
+                    if (salida.length >= 8) break;
+                }
+            }
+            return salida;
+        }
+
+        function cerrarSugerencias() {
+            const lista = document.getElementById('sugerencias-busqueda');
+            if (lista) lista.hidden = true;
+        }
+
+        function iniciarBuscador() {
+            const input = document.getElementById('search-input');
+            if (!input) return;
+            const lista = document.createElement('ul');
+            lista.id = 'sugerencias-busqueda';
+            lista.className = 'sugerencias';
+            lista.setAttribute('role', 'listbox');
+            lista.hidden = true;
+            input.parentNode.style.position = 'relative';
+            input.after(lista);
+            input.setAttribute('autocomplete', 'off');
+            input.setAttribute('role', 'combobox');
+            input.setAttribute('aria-controls', 'sugerencias-busqueda');
+            let activa = -1;
+
+            const pintar = () => {
+                const items = sugerenciasPara(input.value);
+                activa = -1;
+                if (!items.length) { lista.hidden = true; return; }
+                lista.innerHTML = items.map((it, i) =>
+                    `<li role="option" data-valor="${escaparHtml(it.valor)}" data-i="${i}"><span>${escaparHtml(it.valor)}</span><small>${it.tipo}</small></li>`
+                ).join('');
+                lista.hidden = false;
+            };
+            const elegir = (valor) => { input.value = valor; cerrarSugerencias(); buscarPadron(); };
+            const marcar = (i) => {
+                const items = lista.querySelectorAll('li');
+                items.forEach((li, j) => li.classList.toggle('activa', j === i));
+                activa = i;
+            };
+
+            input.addEventListener('input', pintar);
+            input.addEventListener('keydown', (e) => {
+                const items = lista.querySelectorAll('li');
+                if (e.key === 'ArrowDown' && !lista.hidden) { e.preventDefault(); marcar(Math.min(activa + 1, items.length - 1)); }
+                else if (e.key === 'ArrowUp' && !lista.hidden) { e.preventDefault(); marcar(Math.max(activa - 1, 0)); }
+                else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (activa >= 0 && items[activa]) elegir(items[activa].dataset.valor);
+                    else buscarPadron();
+                } else if (e.key === 'Escape') cerrarSugerencias();
+            });
+            lista.addEventListener('mousedown', (e) => {
+                const li = e.target.closest('li');
+                if (li) { e.preventDefault(); elegir(li.dataset.valor); }
+            });
+            input.addEventListener('blur', () => setTimeout(cerrarSugerencias, 120));
+        }
+        document.addEventListener('DOMContentLoaded', iniciarBuscador);
 
         function toggleFilter(contentId, iconId) {
             const content = document.getElementById(contentId);
