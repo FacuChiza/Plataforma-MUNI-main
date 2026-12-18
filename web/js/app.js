@@ -571,8 +571,18 @@
          * los nombres de calle, se encuadra la parcela con un margen de
          * contexto en lugar de la manzana completa.
          */
+        // Lugar que ocupa la ficha (panel a la derecha en la computadora, hoja
+        // abajo en el celular), para que la parcela no quede tapada. Para la
+        // captura de la plancheta no se reserva nada: ahí la ficha no se ve.
+        function margenesFicha(opciones) {
+            if (opciones && opciones.sinPanel) return { tl: L.point(60, 60), br: L.point(60, 60) };
+            if (window.innerWidth >= 768) return { tl: L.point(60, 60), br: L.point(60 + 460, 60) };
+            return { tl: L.point(30, 30), br: L.point(30, 30 + Math.round(window.innerHeight * 0.62)) };
+        }
+
         function encuadrarParcela(layerParcela, feature, opciones) {
             limpiarResaltadoManzana();
+            const { tl, br } = margenesFicha(opciones);
 
             const boundsParcela = layerParcela.getBounds();
             const clave = claveManzana(feature.properties);
@@ -609,7 +619,7 @@
                 }
 
                 if (boundsManzana.isValid()) {
-                    const margen = L.point(60, 60);
+                    const margen = tl.add(br);
 
                     // Zoom al que la parcela sola llena la pantalla: es el
                     // máximo detalle que tiene sentido, y la referencia contra
@@ -631,7 +641,11 @@
                         // permitido: la parcela se sigue viendo con buen tamaño
                         // y alrededor aparece la parte de la manzana que entre,
                         // ya pintada de azul más arriba.
-                        map.setView(boundsParcela.getCenter(), zoomParcela - MAXIMO_ALEJAMIENTO, {
+                        // Centro corrido para que la parcela quede en el medio
+                        // del espacio libre, no detrás de la ficha.
+                        const z = zoomParcela - MAXIMO_ALEJAMIENTO;
+                        const centro = map.unproject(map.project(boundsParcela.getCenter(), z).add(br.subtract(tl).divideBy(2)), z);
+                        map.setView(centro, z, {
                             animate: !(opciones && opciones.animate === false)
                         });
                         return;
@@ -644,7 +658,8 @@
             }
 
             map.fitBounds(objetivo, {
-                padding: [60, 60],
+                paddingTopLeft: tl,
+                paddingBottomRight: br,
                 maxZoom: 19,
                 animate: !(opciones && opciones.animate === false)
             });
@@ -1004,7 +1019,7 @@
                 // Con el nuevo tamaño hay que reencuadrar: si no, la parcela
                 // queda descentrada o directamente fuera de la vista.
                 if (selectedLayer && selectedLayer.feature) {
-                    encuadrarParcela(selectedLayer, selectedLayer.feature, { animate: false });
+                    encuadrarParcela(selectedLayer, selectedLayer.feature, { animate: false, sinPanel: true });
                 }
                 await new Promise(r => setTimeout(r, 900)); // que carguen los tiles
 
