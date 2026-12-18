@@ -452,6 +452,9 @@
         const ESTILO_HOVER = { color: '#0f766e', weight: 2.2, fillOpacity: 0.18, fillColor: '#14b8a6' };
         const ESTILO_MANZANA = { color: '#0ea5e9', weight: 1.6, fillOpacity: 0.12, fillColor: '#0ea5e9' };
         const ESTILO_SELECCION = { color: '#f59e0b', weight: 3, fillOpacity: 0.4, fillColor: '#f59e0b' };
+        // Capa "Edificado": se dibuja encima de las parcelas, así que va
+        // translúcida. El borde es el mismo color un poco más oscuro.
+        const ESTILO_EDIFICADO = { color: '#dc2626', weight: 1.2, fillColor: '#ef4444', fillOpacity: 0.25 };
 
         // ====================================================================
         // CUANTO SE PUEDE ALEJAR EL MAPA PARA MOSTRAR LA MANZANA
@@ -4386,7 +4389,7 @@ ${p._DEMO ? `
 
                 const dataE = await traerDelPlano('edificado');
                 if (dataE) {
-                    L.geoJSON(dataE, { style: { color: '#dc2626', weight: 1.2, fillColor: '#ef4444', fillOpacity: 0.25 } }).addTo(edificadoLayer);
+                    L.geoJSON(dataE, { style: ESTILO_EDIFICADO }).addTo(edificadoLayer);
                 }
 
                 // Límite del ejido municipal: una sola línea de borde, SIN relleno
@@ -4845,23 +4848,24 @@ ${p._DEMO ? `
         const CLAVE_APARIENCIA = 'apariencia-visor';
         const MAPA_ORIGINAL = {
             parcelas: ESTILO_BASE.color, seleccion: ESTILO_SELECCION.color,
-            manzana: ESTILO_MANZANA.color, grosor: ESTILO_BASE.weight
+            manzana: ESTILO_MANZANA.color, edificado: ESTILO_EDIFICADO.fillColor,
+            grosor: ESTILO_BASE.weight
         };
 
         // acento: null = el emerald original, exacto, sin recalcular.
         const PALETAS = [
             { id: 'original', nombre: 'Esmeralda', acento: null,
-              parcelas: '#14b8a6', seleccion: '#f59e0b', manzana: '#0ea5e9' },
+              parcelas: '#14b8a6', seleccion: '#f59e0b', manzana: '#0ea5e9', edificado: '#ef4444' },
             { id: 'azul', nombre: 'Institucional', acento: '#1d4ed8',
-              parcelas: '#3b82f6', seleccion: '#f97316', manzana: '#a855f7' },
+              parcelas: '#3b82f6', seleccion: '#f97316', manzana: '#a855f7', edificado: '#f43f5e' },
             { id: 'escudo', nombre: 'Escudo', acento: '#2f7d4f',
-              parcelas: '#2f7d4f', seleccion: '#d7261e', manzana: '#5bb8e8' },
+              parcelas: '#2f7d4f', seleccion: '#d7261e', manzana: '#5bb8e8', edificado: '#d7261e' },
             { id: 'grafito', nombre: 'Grafito', acento: '#475569',
-              parcelas: '#64748b', seleccion: '#e11d48', manzana: '#0284c7' },
+              parcelas: '#64748b', seleccion: '#e11d48', manzana: '#0284c7', edificado: '#f97316' },
             { id: 'tierra', nombre: 'Tierra', acento: '#9a3412',
-              parcelas: '#b45309', seleccion: '#2563eb', manzana: '#15803d' },
+              parcelas: '#b45309', seleccion: '#2563eb', manzana: '#15803d', edificado: '#7c3aed' },
             { id: 'contraste', nombre: 'Alto contraste', acento: '#111827',
-              parcelas: '#1d4ed8', seleccion: '#facc15', manzana: '#db2777', grosor: 1.3 }
+              parcelas: '#1d4ed8', seleccion: '#facc15', manzana: '#db2777', edificado: '#ef4444', grosor: 1.3 }
         ];
 
         function hexARgb(hex) {
@@ -4901,6 +4905,7 @@ ${p._DEMO ? `
                 parcelas: pref.parcelas || paleta.parcelas,
                 seleccion: pref.seleccion || paleta.seleccion,
                 manzana: pref.manzana || paleta.manzana,
+                edificado: pref.edificado || paleta.edificado,
                 grosor: Number(pref.grosor) || paleta.grosor || MAPA_ORIGINAL.grosor
             };
         }
@@ -4922,6 +4927,13 @@ ${p._DEMO ? `
             Object.assign(ESTILO_HOVER, { color: rgbAHex(hexARgb(v.parcelas).map((c) => c * 0.7)), fillColor: v.parcelas });
             Object.assign(ESTILO_SELECCION, { color: v.seleccion, fillColor: v.seleccion });
             Object.assign(ESTILO_MANZANA, { color: v.manzana, fillColor: v.manzana });
+            Object.assign(ESTILO_EDIFICADO, {
+                color: rgbAHex(hexARgb(v.edificado).map((c) => c * 0.78)), fillColor: v.edificado
+            });
+            document.documentElement.style.setProperty('--color-edificado', v.edificado);
+            edificadoLayer.eachLayer((grupo) => {
+                if (grupo.setStyle) grupo.setStyle(ESTILO_EDIFICADO);
+            });
 
             // Repinta solo lo que estaba en el estilo base, la selección y la
             // manzana resaltada. El resultado de un filtro queda como está.
@@ -4957,7 +4969,7 @@ ${p._DEMO ? `
             const panel = document.getElementById('panel-apariencia');
             if (!panel) return;
             panel.querySelectorAll('[data-paleta]').forEach((b) => {
-                const activa = b.dataset.paleta === pref.paleta && !pref.acento && !pref.parcelas && !pref.seleccion && !pref.manzana && !pref.grosor;
+                const activa = b.dataset.paleta === pref.paleta && !pref.acento && !pref.parcelas && !pref.seleccion && !pref.manzana && !pref.edificado && !pref.grosor;
                 b.classList.toggle('activa', activa);
                 b.setAttribute('aria-pressed', activa ? 'true' : 'false');
             });
@@ -4966,6 +4978,7 @@ ${p._DEMO ? `
             panel.querySelector('[data-campo="parcelas"]').value = v.parcelas;
             panel.querySelector('[data-campo="seleccion"]').value = v.seleccion;
             panel.querySelector('[data-campo="manzana"]').value = v.manzana;
+            panel.querySelector('[data-campo="edificado"]').value = v.edificado;
             panel.querySelector('[data-campo="grosor"]').value = v.grosor;
         }
 
@@ -4986,6 +4999,7 @@ ${p._DEMO ? `
                         <b style="background:${rgbAHex(escalaDeAcento(acento)[950])}"></b>
                         <i style="background-image:${grilla}"></i>
                         <u style="background:${p.manzana}"></u>
+                        <s style="background:${p.edificado}"></s>
                         <em style="background:${p.seleccion}"></em>
                     </span>
                     <span class="paleta-pie">
@@ -5007,6 +5021,7 @@ ${p._DEMO ? `
                 <label class="apariencia-fila">Parcelas <input type="color" data-campo="parcelas"></label>
                 <label class="apariencia-fila">Selección <input type="color" data-campo="seleccion"></label>
                 <label class="apariencia-fila">Manzana buscada <input type="color" data-campo="manzana"></label>
+                <label class="apariencia-fila">Edificado <input type="color" data-campo="edificado"></label>
                 <label class="apariencia-fila">Grosor de línea <input type="range" min="0.4" max="2.5" step="0.1" data-campo="grosor"></label>
                 <div class="apariencia-pie">
                     <p class="apariencia-nota">Se guarda en este navegador.</p>

@@ -523,7 +523,8 @@
 .paleta-mini { position: relative; height: 46px; overflow: hidden; background: #f4f6f8; }
 .paleta-mini b { position: absolute; left: 0; right: 0; top: 0; height: 9px; }
 .paleta-mini i { position: absolute; inset: 9px 0 0; background-size: 14px 11px; background-position: -1px -1px; opacity: .5; }
-.paleta-mini em { position: absolute; left: 34%; top: 27px; width: 10px; height: 8px; opacity: .85; }
+.paleta-mini s { position: absolute; left: 12%; top: 16px; width: 16px; height: 13px; opacity: .45; text-decoration: none; }
+.paleta-mini em { position: absolute; left: 44%; top: 30px; width: 10px; height: 8px; opacity: .85; }
 .paleta-mini u { position: absolute; left: 62%; top: 9px; bottom: 0; width: 23px; opacity: .3; text-decoration: none; }
 .paleta-pie { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 7px 9px 8px; }
 .paleta-nombre { font-size: 12px; font-weight: 600; color: #334155; }
@@ -594,7 +595,7 @@
     background-image: linear-gradient(var(--color-parcelas, #14b8a6) 1px, transparent 1px), linear-gradient(90deg, var(--color-parcelas, #14b8a6) 1px, transparent 1px);
     background-size: 7px 7px; background-position: -1px -1px; opacity: .85;
 }
-.muestra-edificado { background: rgba(239, 68, 68, .25); border: 1.5px solid #dc2626; }
+.muestra-edificado { background: color-mix(in srgb, var(--color-edificado, #ef4444) 28%, #fff); border: 1.5px solid var(--color-edificado, #ef4444); }
 .muestra-texto::after { content: 'Aa'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: #475569; }
 
 /* Herramientas desplegables */
