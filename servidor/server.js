@@ -43,6 +43,7 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const path = require('path');
 const sql = require('mssql');
+const auth = require('./auth');
 
 const app = express();
 
@@ -469,6 +470,14 @@ app.use(helmet({
     // ------------------------------------------------------------------
     referrerPolicy: { policy: 'strict-origin-when-cross-origin' }
 }));
+
+// ============================================================================
+// LOGIN (ver auth.js)
+// ----------------------------------------------------------------------------
+// Va ANTES de los estáticos y de la API: de acá para abajo, nada responde sin
+// una sesión iniciada, salvo /login, /health y /version.
+// ============================================================================
+auth.montar(app, express);
 
 // El frontend vive en la carpeta hermana web/. Está separado del servidor a
 // propósito: así se puede desplegar por su cuenta (por ejemplo en Vercel)
@@ -1424,6 +1433,10 @@ async function start() {
     > DB:       ${getPool() ? 'conectada' : 'NO conectada (modo degradado)'}
     ====================================================
     `);
+        if (auth.cantidadDeUsuarios() === 0) {
+            console.warn('⚠️  No hay usuarios cargados: nadie va a poder entrar al visor.');
+            console.warn('    Crear uno con: node herramientas/usuarios.js alta <nombre>');
+        }
     });
 
     // ------------------------------------------------------------------------

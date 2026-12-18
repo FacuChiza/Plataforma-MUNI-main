@@ -22,6 +22,46 @@
    ============================================================================ */
 
         // ====================================================================
+        // SESIÓN
+        // --------------------------------------------------------------------
+        // Todo el visor está detrás del login (servidor/auth.js). Si la sesión
+        // vence mientras alguien lo usa, el servidor responde 401 a la próxima
+        // consulta: en vez de mostrar un error suelto, se vuelve al login.
+        // ====================================================================
+        (() => {
+            const fetchOriginal = window.fetch.bind(window);
+            window.fetch = async (...args) => {
+                const respuesta = await fetchOriginal(...args);
+                if (respuesta.status === 401) {
+                    const destino = new URL(respuesta.url || window.location.href, window.location.href);
+                    if (destino.origin === window.location.origin) window.location.replace('/login');
+                }
+                return respuesta;
+            };
+        })();
+
+        async function cerrarSesion() {
+            try {
+                await fetch(CONFIG.url('logout'), { method: 'POST', credentials: 'same-origin' });
+            } finally {
+                window.location.replace('/login');
+            }
+        }
+
+        async function mostrarUsuarioActual() {
+            try {
+                const r = await fetch(CONFIG.url('api/sesion'), { credentials: 'same-origin' });
+                if (!r.ok) return;
+                const { usuario } = await r.json();
+                const el = document.getElementById('usuario-actual');
+                if (el && usuario) el.textContent = usuario;
+            } catch (err) {
+                // Sin usuario visible el visor sigue funcionando igual.
+            }
+        }
+        document.addEventListener('DOMContentLoaded', mostrarUsuarioActual);
+
+        // ====================================================================
         // MAPAS BASE
         // --------------------------------------------------------------------
         // POR QUE NO SE USAN LOS SERVIDORES DE OPENSTREETMAP

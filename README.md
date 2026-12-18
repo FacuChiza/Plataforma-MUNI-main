@@ -139,6 +139,32 @@ puerto 8002), instalado por `INSTALAR.bat` mediante NSSM. Para reiniciarlo,
 
 ---
 
+## Usuarios y login
+
+Todo el visor (la página, la API y los GeoJSON) está detrás de un login. Solo
+quedan abiertos `/login`, `/health` y `/version`. No hay roles: quien tiene
+usuario entra a todo.
+
+Los usuarios viven en `servidor/usuarios.json`, que no se versiona, con las
+contraseñas hasheadas. Se administran desde la carpeta del visor:
+
+```bash
+node herramientas/usuarios.js alta juanperez    # pide la contraseña dos veces
+node herramientas/usuarios.js clave juanperez   # cambia la contraseña
+node herramientas/usuarios.js baja juanperez    # lo elimina y corta su sesión
+node herramientas/usuarios.js listar
+```
+
+Los cambios valen en el acto, sin reiniciar. Cinco intentos fallidos seguidos
+bloquean ese usuario 15 minutos. Cada ingreso, salida e intento fallido queda en
+`servidor/logs/accesos.log` con fecha, usuario e IP. Las sesiones duran
+`SESION_HORAS` (8 por defecto) y se pierden si se reinicia el servicio.
+
+**Al actualizar a esta versión, crear al menos un usuario antes de reiniciar
+el servicio**: sin usuarios nadie puede entrar.
+
+---
+
 ## Trabajar sin acceso a la base
 
 La base municipal solo es alcanzable desde la red de la Municipalidad. Para

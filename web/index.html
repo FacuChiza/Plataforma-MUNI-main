@@ -59,6 +59,12 @@
             <input id="search-input" type="text" placeholder="Padrón o Nro Renta..." 
                 class="pl-4 pr-4 py-2 rounded-none bg-emerald-900 border border-emerald-800 text-sm focus:outline-none w-48 focus:ring-2 focus:ring-emerald-500 transition-all">
             <button onclick="buscarPadron()" class="bg-emerald-600 hover:bg-emerald-500 px-5 py-2 rounded-none text-xs font-black uppercase transition-colors shadow-lg">Buscar</button>
+            <div class="border-l border-emerald-800 pl-3 flex items-center gap-2">
+                <span id="usuario-actual" class="text-[10px] text-emerald-400 uppercase font-bold tracking-widest"></span>
+                <button onclick="cerrarSesion()" title="Cerrar sesión" class="p-2 hover:bg-emerald-800 rounded-none transition-colors">
+                    <span class="material-icons">logout</span>
+                </button>
+            </div>
         </div>
     </header>
 
