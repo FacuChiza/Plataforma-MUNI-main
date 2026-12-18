@@ -424,3 +424,37 @@
     #parcel-modal #modal-geo-info { margin-top: 8px; }
     #parcel-modal .modal-footer .print-action { white-space: normal; line-height: 1.15; }
 }
+
+/* ==========================================================================
+   AVISOS (ver avisar() en app.js)
+   ========================================================================== */
+#pila-avisos {
+    position: fixed; top: 76px; right: 16px; z-index: 5000;
+    display: flex; flex-direction: column; gap: 8px; width: min(360px, calc(100vw - 32px));
+    pointer-events: none;
+}
+.aviso {
+    pointer-events: auto; display: flex; align-items: flex-start; gap: 10px;
+    background: #fff; border: 1px solid #e2e8f0; border-left-width: 4px;
+    padding: 10px 8px 10px 12px; font-size: 12.5px; line-height: 1.45; color: #1e293b;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, .14);
+    animation: aviso-entra .18s ease-out;
+}
+.aviso-info { border-left-color: #0284c7; }
+.aviso-advertencia { border-left-color: #d97706; }
+.aviso-error { border-left-color: #dc2626; }
+.aviso-icono { font-size: 18px; margin-top: 1px; }
+.aviso-info .aviso-icono { color: #0284c7; }
+.aviso-advertencia .aviso-icono { color: #d97706; }
+.aviso-error .aviso-icono { color: #dc2626; }
+.aviso-texto { flex: 1; min-width: 0; }
+.aviso-mas { margin-top: 2px; font-size: 11.5px; font-weight: 700; color: #047857; text-decoration: underline; }
+.aviso-detalle { margin-top: 4px; color: #475569; }
+.aviso-cerrar { color: #94a3b8; padding: 0 2px; line-height: 0; }
+.aviso-cerrar:hover { color: #334155; }
+.aviso-cerrar .material-icons { font-size: 18px; }
+.aviso-saliendo { opacity: 0; transform: translateX(12px); transition: opacity .2s, transform .2s; }
+@keyframes aviso-entra { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+@media (max-width: 767px) {
+    #pila-avisos { top: 72px; right: 8px; left: 8px; width: auto; }
+}

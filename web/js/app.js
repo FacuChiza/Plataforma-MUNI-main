@@ -228,25 +228,65 @@
          */
         function avisarSinMapaBase() {
             console.error('❌ Ningún proveedor de mapa de calles responde desde esta red.');
-            if (document.getElementById('aviso-sin-mapa')) return;
+            avisar('No se pudo cargar el mapa de calles. Las parcelas se ven igual.', {
+                id: 'aviso-sin-mapa',
+                tipo: 'advertencia',
+                duracion: 15000,
+                detalle: 'La causa habitual es que la red de la Municipalidad no deje salir a los ' +
+                    'servidores de mapas. Hay que pedirle a sistemas que permitan el acceso a ' +
+                    '<b>server.arcgisonline.com</b>.'
+            });
+        }
+
+        // ====================================================================
+        // AVISOS
+        // --------------------------------------------------------------------
+        // Mensajes chicos en una esquina, que se van solos, en vez de carteles
+        // sobre el mapa o ventanas de alert() que frenan todo. Si traen
+        // "detalle", se despliega al tocar "Por qué".
+        //   tipo: 'info' | 'advertencia' | 'error'
+        // ====================================================================
+        function avisar(mensaje, opciones = {}) {
+            const { id, tipo = 'info', duracion = 6000, detalle } = opciones;
+            if (id && document.getElementById(id)) return;
+
+            let pila = document.getElementById('pila-avisos');
+            if (!pila) {
+                pila = document.createElement('div');
+                pila.id = 'pila-avisos';
+                pila.setAttribute('data-html2canvas-ignore', 'true');
+                pila.setAttribute('aria-live', 'polite');
+                document.body.appendChild(pila);
+            }
 
             const aviso = document.createElement('div');
-            aviso.id = 'aviso-sin-mapa';
-            aviso.style.cssText = 'position:absolute; top:12px; left:50%; transform:translateX(-50%);' +
-                'z-index:900; max-width:520px; background:#fef3c7; border:1px solid #f59e0b;' +
-                'color:#78350f; padding:10px 14px; border-radius:8px; font-size:12px;' +
-                'line-height:1.5; box-shadow:0 2px 8px rgba(0,0,0,.15);';
-            aviso.innerHTML =
-                '<b>No se pudo cargar el mapa de calles.</b><br>' +
-                'Las parcelas se ven igual, pero el fondo con las calles queda vacío. ' +
-                'La causa habitual es que la red de la Municipalidad no deje salir a los ' +
-                'servidores de mapas. Para solucionarlo hay que pedirle a sistemas que ' +
-                'permitan el acceso a <b>server.arcgisonline.com</b>.' +
-                '<span style="float:right; cursor:pointer; font-weight:700; margin-left:10px;" ' +
-                'onclick="this.parentNode.remove()">✕</span>';
+            if (id) aviso.id = id;
+            aviso.className = `aviso aviso-${tipo}`;
+            aviso.setAttribute('role', tipo === 'error' ? 'alert' : 'status');
+            const icono = { info: 'info', advertencia: 'warning', error: 'error' }[tipo] || 'info';
+            aviso.innerHTML = `
+                <span class="material-icons aviso-icono" aria-hidden="true">${icono}</span>
+                <div class="aviso-texto">
+                    <div>${mensaje}</div>
+                    ${detalle ? `<button type="button" class="aviso-mas">Por qué</button><div class="aviso-detalle" hidden>${detalle}</div>` : ''}
+                </div>
+                <button type="button" class="aviso-cerrar" aria-label="Cerrar aviso"><span class="material-icons">close</span></button>`;
 
-            const contenedor = document.getElementById('map');
-            if (contenedor) contenedor.appendChild(aviso);
+            let temporizador = null;
+            const cerrar = () => { clearTimeout(temporizador); aviso.classList.add('aviso-saliendo'); setTimeout(() => aviso.remove(), 200); };
+            const programar = () => { if (duracion > 0) temporizador = setTimeout(cerrar, duracion); };
+            aviso.querySelector('.aviso-cerrar').addEventListener('click', cerrar);
+            const mas = aviso.querySelector('.aviso-mas');
+            if (mas) mas.addEventListener('click', () => {
+                aviso.querySelector('.aviso-detalle').hidden = false;
+                mas.remove();
+                clearTimeout(temporizador); // si lo está leyendo, no se va
+            });
+            aviso.addEventListener('mouseenter', () => clearTimeout(temporizador));
+            aviso.addEventListener('mouseleave', programar);
+
+            pila.appendChild(aviso);
+            programar();
         }
 
         const osm = crearCapaCalles(0);
@@ -1139,7 +1179,7 @@
 
                 const printWindow = window.open('', '_blank');
                 if (!printWindow) {
-                    alert('El navegador bloqueó la ventana del documento.\n\nHabilitá las ventanas emergentes para este sitio y volvé a intentar.');
+                    avisar('El navegador bloqueó la ventana del documento. Habilitá las ventanas emergentes para este sitio y volvé a intentar.', { tipo: 'error', duracion: 12000 });
                     return;
                 }
 
@@ -1313,7 +1353,7 @@
             const logoUrl = CONFIG.url('img/escudoMerlo.jpg');
             const printWindow = window.open('', '_blank');
             if (!printWindow) {
-                alert('El navegador bloqueó la ventana del certificado. Habilitá las ventanas emergentes para este sitio y volvé a intentar.');
+                avisar('El navegador bloqueó la ventana del certificado. Habilitá las ventanas emergentes para este sitio y volvé a intentar.', { tipo: 'error', duracion: 12000 });
                 return;
             }
 
@@ -1755,7 +1795,7 @@
 
                 const printWindow = window.open('', '_blank');
                 if (!printWindow) {
-                    alert('El navegador bloqueó la ventana de la plancheta.\n\nHabilitá las ventanas emergentes para este sitio y volvé a intentar.');
+                    avisar('El navegador bloqueó la ventana de la plancheta. Habilitá las ventanas emergentes para este sitio y volvé a intentar.', { tipo: 'error', duracion: 12000 });
                     return;
                 }
 
